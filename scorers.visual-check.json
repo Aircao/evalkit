@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "visual-check",
+  "status": "fail",
+  "visualReview": "pending",
+  "artifact": {
+    "path": "/home/Admin/benchs/evalkit/scorers.html",
+    "sha256": "54da77adf71e5f94cbffefd140d2a612cca811453d1b894ac9385ac723e8d853",
+    "bytes": 642084
+  },
+  "state": {
+    "detail": "read",
+    "motion": "still"
+  },
+  "chrome": {
+    "status": "available",
+    "executable": "/usr/bin/google-chrome"
+  },
+  "containment": {
+    "status": "fail",
+    "viewports": []
+  },
+  "captures": {
+    "status": "fail",
+    "screenshots": [],
+    "contactSheet": null
+  },
+  "sidecars": {
+    "receipt": "scorers.visual-check.json",
+    "contactSheet": "scorers.visual-check.html"
+  },
+  "error": "Page.loadEventFired: event timed out after 15000ms"
+}

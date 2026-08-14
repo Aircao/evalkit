@@ -1,0 +1,14 @@
+id: {path: name, transform: sha1}
+task_type: code
+input:
+  problem: description
+reference:
+  kind: executable
+  public_tests: public_tests
+  private_tests: private_tests
+  generated_tests: generated_tests
+  time_limit: time_limit
+  memory_limit_bytes: memory_limit_bytes
+meta:
+  difficulty: difficulty
+  cf_tags: cf_tags

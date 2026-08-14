@@ -1,0 +1,12 @@
+id: id
+task_type: academic_qa
+input:
+  question: question
+  choices: {compose: [opa, opb, opc, opd]}
+reference:
+  kind: choice
+  choices: {compose: [opa, opb, opc, opd]}
+  gold_index: {path: cop, transform: one_indexed_to_zero_indexed_or_none}
+meta:
+  subject_name: subject_name
+  choice_type: choice_type

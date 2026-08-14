@@ -1,0 +1,36 @@
+# Paired with readers.prod_log_reader, which flattens the XML-tag
+# substructure into top-level keys before this manifest ever runs — this
+# file only does declarative field mapping, no parsing.
+
+id: {path: session_id, transform: fix_scientific_notation_id}
+
+task_type_rules:
+  - if_present: refer_clinician
+    then: referral_letter
+  - if_present: refer_patient
+    then: patient_letter
+  - default: clinical_note
+
+input:
+  transcript: transcript
+  patient_details: patient_details
+
+references:
+  - kind: lexicon
+    raw_text: spelling_preference
+  - kind: template_structure
+    raw_text: template
+  - kind: voice_archetype
+    raw_text: voice
+  - kind: rubric
+    criteria: {path: personalization_insights, transform: split_bullets}
+
+layers:
+  prompt_version_raw_hash: {path: requirements, transform: sha1}
+  voice_raw_hash: {path: voice, transform: sha1}
+  template_raw_hash: {path: template, transform: sha1}
+
+meta:
+  activity_log: {path: activity_log, transform: json_loads}
+  current_context: current_context
+  note_edits: note_edits

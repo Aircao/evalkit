@@ -1,0 +1,12 @@
+id: imgname
+task_type: chart_qa
+input:
+  query: query
+  image: image
+reference:
+  kind: overlap
+  reference_text: label
+  granularity: {value: document}
+  tolerance: {value: 0.05}  # ChartQA's "relaxed accuracy" — see SCORER_EXAMPLES/examples.html
+meta:
+  source_type: type  # human vs. template-augmented — see BENCHMARK_DESIGN_PRINCIPLES.md source_trust note

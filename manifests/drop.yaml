@@ -1,0 +1,11 @@
+id: query_id
+task_type: academic_qa
+input:
+  question: question
+  passage: passage
+reference:
+  kind: typed_span
+  spans: answers_spans.spans
+  types: answers_spans.types
+meta:
+  section_id: section_id

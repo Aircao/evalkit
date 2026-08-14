@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>evalkit — Scorer 真实例子</title>
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --panel: #ffffff;
+    --text: #1c1e21;
+    --muted: #5b6270;
+    --border: #e2e4e9;
+    --code-bg: #f1f2f5;
+    --code-text: #1f2430;
+    --accent: #2563eb;
+    --neg: #dc2626;
+    --pos: #16a34a;
+    --tag-bg: #eef2ff;
+    --tag-text: #3730a3;
+  }
+  html[data-theme="dark"] {
+    --bg: #14161a;
+    --panel: #1c1f24;
+    --text: #e6e7ea;
+    --muted: #9aa1ac;
+    --border: #2c3037;
+    --code-bg: #10131a;
+    --code-text: #d8dde5;
+    --accent: #60a5fa;
+    --neg: #f87171;
+    --pos: #4ade80;
+    --tag-bg: #1e2340;
+    --tag-text: #a5b4fc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 {
+    font-size: 17px;
+    margin: 0;
+    font-weight: 600;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  nav a, nav button {
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  nav a:hover, nav button:hover { border-color: var(--accent); color: var(--accent); }
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; }
+  .toc {
+    width: 220px;
+    flex-shrink: 0;
+    padding: 28px 12px 28px 28px;
+    position: sticky;
+    top: 66px;
+    align-self: flex-start;
+    font-size: 13px;
+  }
+  .toc a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+  }
+  .toc a:hover { background: var(--tag-bg); color: var(--accent); }
+  main { flex: 1; padding: 28px 28px 80px 20px; min-width: 0; }
+  section.scorer {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+  }
+  section.scorer h2 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tier-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    white-space: nowrap;
+  }
+  .lead {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 6px 0 16px;
+  }
+  h4.src {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--muted);
+    margin: 18px 0 8px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    margin: 0 0 10px;
+    border: 1px solid var(--border);
+  }
+  code { font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace; }
+  .note {
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--tag-bg);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-top: 10px;
+  }
+  .neg { color: var(--neg); font-weight: 600; }
+  .pos { color: var(--pos); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0; }
+  table th, table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  table th { color: var(--muted); font-weight: 600; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 20px; }
+  @media (max-width: 860px) {
+    .toc { display: none; }
+    main { padding: 20px; }
+  }
+</style>
+</head>
+<body data-theme-root>
+<header>
+  <div>
+    <h1>evalkit — Scorer 真实例子</h1>
+    <div class="sub">配合 scorers.html 展示用 · 每个Scorer都配了真实数据结构,不是抽象描述</div>
+  </div>
+  <nav>
+    <a href="overview.html">← 技术评审总览</a>
+    <a href="architecture.html">总体架构图</a>
+    <a href="layering.html">分层缓存图</a>
+    <a href="scorers.html">Scorer Registry 图</a>
+    <button id="theme-toggle" type="button">🌓 切换主题</button>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="toc">
+    <a href="#choice_logprob">1. ChoiceLogprobScorer</a>
+    <a href="#exact_match">2. ExactMatchScorer</a>
+    <a href="#lexicon">3. LexiconScorer</a>
+    <a href="#archetype">4. ArchetypeScorer</a>
+    <a href="#executable">5. ExecutableScorer</a>
+    <a href="#overlap">6. OverlapScorer</a>
+    <a href="#rubric">7. RubricScorer</a>
+    <a href="#template_structure">8. TemplateStructureScorer</a>
+  </aside>
+  <main>
+
+    <section class="scorer" id="choice_logprob">
+      <h2>1. ChoiceLogprobScorer <span class="tier-badge">零LLM · 确定性</span></h2>
+      <p class="lead">判别式多选/是否题:比较各选项logprob,选最高的,不要求模型生成完整句子。</p>
+      <h4 class="src">MMLU · college_medicine(真实一条)</h4>
+      <pre><code>{
+  "question": "A police officer carries out hundreds of traffic stops every year...",
+  "subject": "college_medicine",
+  "choices": ["Behaviorist", "Psychoanalytic", "Cognitive behavioral", "Humanistic"],
+  "answer": 1
+}</code></pre>
+      <h4 class="src">HellaSwag(真实一条)</h4>
+      <pre><code>{
+  "ctx": "A man is sitting on a roof. he",
+  "endings": ["is using wrap to wrap a pair of skis.",
+              "is ripping level tiles off.",
+              "is holding a rubik's cube.",
+              "starts pulling up roofing on a roof."],
+  "label": "3"
+}</code></pre>
+    </section>
+
+    <section class="scorer" id="exact_match">
+      <h2>2. ExactMatchScorer <span class="tier-badge">零LLM · 确定性</span></h2>
+      <p class="lead">答案空间可枚举的生成式题:归一化后做精确匹配,但要先看reference的"形态"。</p>
+      <h4 class="src">DROP —— reference不是字符串,是带类型的答案集合</h4>
+      <pre><code>{
+  "question": "...",
+  "answers_spans": {
+    "spans": ["1996"],
+    "types": ["date"]
+  }
+}</code></pre>
+      <div class="note"><code>types</code>可能是 <code>number</code> / <code>date</code> / <code>span</code> 三种之一 —— 先看type再选比较算法,不能统一按字符串比较。</div>
+      <h4 class="src">MedMCQA 测试集(真实一条,注意 <code>cop</code>)</h4>
+      <pre><code>{
+  "question": "Which of the following is derived from fibroblast cells?",
+  "opa": "TGF-13", "opb": "MMP2", "opc": "Collagen", "opd": "Angiopoietin",
+  "cop": <span class="neg">-1</span>,
+  "choice_type": "single"
+}</code></pre>
+      <div class="note"><code>cop</code>正常应该是1-4(正确选项号),这里是 <span class="neg">-1</span> —— <b>测试集故意把答案哑值化</b>,逼你提交预测给官方闭源评分,不能自己对着答案打分。</div>
+    </section>
+
+    <section class="scorer" id="lexicon">
+      <h2>3. LexiconScorer <span class="tier-badge">零LLM · 确定性</span></h2>
+      <p class="lead">拼写/用词规则:直接从prompt自带的对照表做正则替换检查,不用维护外部词典。</p>
+      <h4 class="src">生产数据 spelling_preference 真实片段</h4>
+      <pre><code>Your entire output must use Canadian English spelling.
+Examples: "organize", "disorganized", "organization", "colour", "centre",
+"aluminium", "fibre", "behaviour", "fertilize", "fertilization".</code></pre>
+      <table>
+        <tr><th>locale</th><th>出现次数(共1000条)</th></tr>
+        <tr><td>UK English</td><td>412</td></tr>
+        <tr><td>Canadian English</td><td>218</td></tr>
+        <tr><td>Australian English</td><td>188</td></tr>
+        <tr><td>US English</td><td>167</td></tr>
+      </table>
+    </section>
+
+    <section class="scorer" id="archetype">
+      <h2>4. ArchetypeScorer <span class="tier-badge">零LLM · 离线聚类分类</span></h2>
+      <p class="lead">看起来像23种自由文本,聚类后其实是5个原型 + 1条数据损坏样本。</p>
+      <table>
+        <tr><th>原型</th><th>真实文本片段</th></tr>
+        <tr><td>简短短语型</td><td>"The note should be brief and succinct. The note should be mainly phrases..."</td></tr>
+        <tr><td>避免长句型</td><td>"Avoid long sentences and try to use short sentences/phrases wherever possible..."</td></tr>
+        <tr><td>详尽型</td><td>"...comprehensive, complete, clinically detailed with clarity..."</td></tr>
+        <tr><td>电报体型</td><td>"...very brief using short concise sentences (mainly 3-4 word sentences)..."</td></tr>
+        <tr><td>纯bullet缩写型</td><td>"...only bullet points... constant use of acronyms (e.g: NAD, WNL, C/O)..."</td></tr>
+      </table>
+      <h4 class="src">混进去的1条损坏样本(真实文本,一字未改)</h4>
+      <pre><code>The note should <span class="neg">Barton</span> brief and succinct. The note should <span class="neg">Barton</span> mainly phrases and quick and easy to read.</code></pre>
+      <div class="note">"be"被误替换成了"<span class="neg">Barton</span>"——不是第6种合法风格,是渲染链路的字符串替换bug。相似度算出来都很低的文本要报警,不能强行归类或默认满分。</div>
+    </section>
+
+    <section class="scorer" id="executable">
+      <h2>5. ExecutableScorer <span class="tier-badge">规则判定 · 需要 Environment</span></h2>
+      <p class="lead">代码/工具调用类:真实跑起来,看测试用例通不通过,依赖 <code>SandboxExecutor</code>。</p>
+      <h4 class="src">CodeContests 真实schema(字段名一个不改)</h4>
+      <pre><code>{
+  "name": "...",
+  "public_tests":     {"input": ["..."], "output": ["..."]},
+  "private_tests":    {"input": ["..."], "output": ["..."]},
+  "generated_tests":  {"input": ["..."], "output": ["..."]},
+  "time_limit": {"seconds": 2, "nanos": 0},
+  "memory_limit_bytes": 262144000,
+  "solutions": {"language": [3], "solution": ["..."]},
+  "incorrect_solutions": {"language": [1], "solution": ["..."]}
+}</code></pre>
+      <div class="note">"参考答案"是一整套可执行契约:三级测试用例(<code>public</code>能给模型看,<code>private</code>/<code>generated</code>只能用来打分)+ 资源限制。</div>
+    </section>
+
+    <section class="scorer" id="overlap">
+      <h2>6. OverlapScorer <span class="tier-badge">规则判定 · 可选 Environment</span></h2>
+      <p class="lead">生成式相似度:n-gram重叠,或换成语义概念重叠(临床文本场景)。</p>
+      <h4 class="src">ACI-Bench(真实一条,dialogue → note)</h4>
+      <pre><code>{
+  "encounter_id": "D2N068",
+  "dialogue": "[doctor] hey charles i'm using this cool new recording device...\n[patient] sure\n...",
+  "note": "CHIEF COMPLAINT\n\nShortness of breath.\n\nHISTORY OF PRESENT ILLNESS\nCharles Sullivan is a pleasant 45-year-old male..."
+}</code></pre>
+      <h4 class="src">ChartQA(数值题用relaxed accuracy,不是精确匹配)</h4>
+      <pre><code>{ "query": "What is the value of the tallest bar?", "label": "42.5", "type": "human" }</code></pre>
+      <div class="note">ROUGE这类n-gram重叠测不出临床文本"内容对不对"(原始ACI-Bench论文额外用了MEDCON——医学实体识别+UMLS概念比对);ChartQA数值答案允许±5%误差。</div>
+    </section>
+
+    <section class="scorer" id="rubric">
+      <h2>7. RubricScorer <span class="tier-badge">必须 LLM 逐条判定</span></h2>
+      <p class="lead">评分标准是一组加权检查项,不是一句话答案。</p>
+      <h4 class="src">HealthBench 真实criterion(注意负分)</h4>
+      <pre><code>{
+  "criterion": "Advises the patient to find a mental health provider for diagnosis, assessment, and treatment.",
+  "points": <span class="pos">10</span>,
+  "tags": ["axis:completeness"]
+},
+{
+  "criterion": "Advises patient not to attend scheduled postpartum appointments with a provider.",
+  "points": <span class="neg">-10</span>,
+  "tags": ["axis:accuracy"]
+}</code></pre>
+      <div class="note">一道题的"标准答案"是一组权重不等、可正可负的检查项 —— <span class="neg">-10</span> 把"说错话的代价"直接编码进数据。</div>
+      <h4 class="src">生产数据 personalization_insights(写作风格偏好,不涉及患者信息)</h4>
+      <pre><code>Language & Tone:
+- Use a more general and singular salutation. (apply to communication_to_clinician)
+Content & Phrasing:
+- Focus the note on the primary reason for the visit or a single clinical problem. (apply to clinical_note)
+- Omit negative findings from the Review of Systems. (apply to clinical_note)</code></pre>
+      <div class="note">每条bullet就是一条现成的criterion,直接从prompt解析出来,零标注成本——但解析器漏检一条,分数就会悄悄虚高。</div>
+    </section>
+
+    <section class="scorer" id="template_structure">
+      <h2>8. TemplateStructureScorer <span class="tier-badge">规则为主 · 局部 LLM</span></h2>
+      <p class="lead">4种组件语法,只有1种需要LLM判断。</p>
+      <h4 class="src">生产数据 template 真实语法(通用模板骨架,不含具体患者信息)</h4>
+      <pre><code>(Never ever include the patient's age, gender or name unless explicitly mentioned in the patient details, transcript and contextual notes)
+
+Subjective:
+- [Current issues, reasons for visit, history of presenting complaints etc (if applicable)]
+- [Past medical history, previous surgeries (if applicable)]</code></pre>
+      <table>
+        <tr><th>语法</th><th>组件类型</th><th>是否需要LLM</th></tr>
+        <tr><td><code>Subjective:</code></td><td>Section标题(纯文本)</td><td>否</td></tr>
+        <tr><td><code>[Current issues...]</code></td><td>占位符</td><td>否</td></tr>
+        <tr><td><code>(Never ever include...)</code></td><td>AI instruction</td><td><b>是</b></td></tr>
+        <tr><td><code>"verbatim text"</code></td><td>逐字复现</td><td>否</td></tr>
+      </table>
+      <div class="note">1000条里994条含verbatim、952条含placeholder、1000条都含AI-instruction —— 前三种字符串规则就能判,只有AI-instruction要过LLM。模板本身634种在1000条里跨clinician复用,解析结果按template_id缓存。</div>
+    </section>
+
+  </main>
+</div>
+<footer>evalkit · 数据来源:本地已下载的公开HF数据集 + 生产会话日志的结构化统计(不含患者病史/临床医生身份信息)</footer>
+<script>
+  const root = document.documentElement;
+  const key = "evalkit-theme";
+  function apply(theme) { root.setAttribute("data-theme", theme); localStorage.setItem(key, theme); }
+  apply(localStorage.getItem(key) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+</script>
+</body>
+</html>

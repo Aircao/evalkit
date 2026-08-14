@@ -1,0 +1,9 @@
+id: ID
+task_type: clinical_note_section
+input:
+  dialogue: dialogue
+reference:
+  kind: overlap
+  reference_text: section_text
+  granularity: {value: section}  # contrast with aci_bench.yaml's document granularity
+  section_header: section_header

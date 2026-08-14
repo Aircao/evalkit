@@ -1,0 +1,12 @@
+id: ind
+task_type: academic_qa
+input:
+  question: ctx
+  choices: endings
+reference:
+  kind: choice
+  choices: endings
+  gold_index: {path: label, transform: to_int}
+meta:
+  activity_label: activity_label
+  split_type: split_type

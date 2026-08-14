@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>evalkit — 技术评审 / 宣讲总览</title>
+<style>
+  :root {
+    --bg: #f7f7f8; --panel: #ffffff; --text: #1c1e21; --muted: #5b6270;
+    --border: #e2e4e9; --code-bg: #f1f2f5; --code-text: #1f2430;
+    --accent: #2563eb; --neg: #dc2626; --pos: #16a34a;
+    --tag-bg: #eef2ff; --tag-text: #3730a3; --hero: #eef4ff;
+  }
+  html[data-theme="dark"] {
+    --bg: #14161a; --panel: #1c1f24; --text: #e6e7ea; --muted: #9aa1ac;
+    --border: #2c3037; --code-bg: #10131a; --code-text: #d8dde5;
+    --accent: #60a5fa; --neg: #f87171; --pos: #4ade80;
+    --tag-bg: #1e2340; --tag-text: #a5b4fc; --hero: #171b2e;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+  header { position: sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--border); padding:14px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  header .brand { font-size:15px; font-weight:700; letter-spacing:.02em; }
+  header .brand span { color: var(--accent); }
+  nav { display:flex; gap:8px; flex-wrap:wrap; }
+  nav a, nav button { font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--text); text-decoration:none; cursor:pointer; }
+  nav a:hover, nav button:hover { border-color:var(--accent); color:var(--accent); }
+  .progress { height:3px; background:var(--border); position:sticky; top:57px; z-index:9; }
+  .progress-bar { height:100%; width:0%; background:var(--accent); transition:width .1s linear; }
+
+  .hero { max-width:920px; margin:0 auto; padding:64px 28px 40px; text-align:center; }
+  .hero .kicker { color:var(--accent); font-weight:600; font-size:13px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:14px; }
+  .hero h1 { font-size:34px; margin:0 0 16px; line-height:1.3; }
+  .hero p.lead { color:var(--muted); font-size:16px; max-width:680px; margin:0 auto; }
+
+  main { max-width:920px; margin:0 auto; padding:0 28px 100px; }
+  section.act { padding:56px 0; border-top:1px solid var(--border); }
+  section.act:first-of-type { border-top:none; }
+  .act-num { font-size:12.5px; color:var(--accent); font-weight:700; letter-spacing:.08em; margin-bottom:10px; }
+  .act h2 { font-size:24px; margin:0 0 8px; }
+  .act p.dek { color:var(--muted); font-size:15px; margin:0 0 28px; max-width:640px; }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px 22px; }
+  .card h3 { font-size:15px; margin:0 0 8px; display:flex; align-items:center; gap:8px; }
+  .card p { font-size:13.5px; color:var(--muted); margin:0; }
+  .card .evidence { margin-top:10px; font-size:12.5px; background:var(--code-bg); border-radius:8px; padding:8px 10px; color:var(--code-text); font-family:"SF Mono",Menlo,Consolas,monospace; }
+
+  .stat-row { display:flex; gap:14px; flex-wrap:wrap; margin:20px 0; }
+  .stat { flex:1; min-width:140px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px 20px; text-align:center; }
+  .stat .num { font-size:28px; font-weight:700; color:var(--accent); }
+  .stat .label { font-size:12.5px; color:var(--muted); margin-top:4px; }
+
+  .flow { display:flex; align-items:center; flex-wrap:wrap; gap:0; margin:24px 0; font-size:13px; }
+  .flow .node { background:var(--tag-bg); color:var(--tag-text); padding:9px 14px; border-radius:10px; font-weight:600; }
+  .flow .arrow { padding:0 10px; color:var(--muted); }
+
+  .link-out { display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:13.5px; color:var(--accent); text-decoration:none; border:1px solid var(--border); padding:8px 14px; border-radius:10px; }
+  .link-out:hover { border-color:var(--accent); }
+
+  pre { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:12.5px; margin:10px 0; border:1px solid var(--border); }
+  code { font-family:"SF Mono",Menlo,Consolas,monospace; }
+  .neg { color:var(--neg); font-weight:700; } .pos { color:var(--pos); font-weight:700; }
+
+  .checklist { list-style:none; margin:0; padding:0; font-size:14px; }
+  .checklist li { padding:8px 0; border-bottom:1px solid var(--border); display:flex; gap:10px; align-items:flex-start; }
+  .checklist li:last-child { border-bottom:none; }
+  .checklist .badge { flex-shrink:0; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+  .badge.done { background:var(--tag-bg); color:var(--tag-text); }
+  .badge.open { background:#fef3c7; color:#92400e; }
+  html[data-theme="dark"] .badge.open { background:#3f2d0f; color:#fcd34d; }
+
+  .qbox { background:var(--hero); border:1px dashed var(--accent); border-radius:14px; padding:18px 22px; font-size:14px; margin-top:12px; }
+  .qbox b { color: var(--accent); }
+
+  footer { text-align:center; color:var(--muted); font-size:12.5px; padding:30px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">eval<span>kit</span> · 技术评审总览</div>
+  <nav>
+    <a href="architecture.html">总体架构图</a>
+    <a href="layering.html">分层缓存</a>
+    <a href="scorers.html">Scorer Registry</a>
+    <a href="examples.html">真实例子</a>
+    <button id="theme-toggle" type="button">🌓</button>
+  </nav>
+</header>
+<div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+
+<div class="hero">
+  <div class="kicker">通用 LLM 评测库 · 从真实数据反推设计</div>
+  <h1>evalkit:一套能同时跑学术benchmark<br>和生产风格保真评测的库</h1>
+  <p class="lead">不是照搬 MMLU/HELM 那一套抄一遍,而是先把手上34个学术数据集、4个医疗数据集、以及1000条真实生产日志的 schema 挖穿,再反推出的架构。这份页面按"问题→证据→设计→验证→待评审问题"的顺序讲一遍。</p>
+</div>
+
+<main>
+
+  <section class="act">
+    <div class="act-num">01 · 为什么做这个</div>
+    <h2>自建 benchmark 最容易死在"想当然"上</h2>
+    <p class="dek">不是没有方法论可参考(HELM、BIG-bench、lm-eval-harness都有),而是这些方法论是从"抽象最佳实践"来的,不是从我们真实要评的东西反推的。</p>
+    <div class="grid">
+      <div class="card">
+        <h3>🎯 目标不是重造轮子</h3>
+        <p>已有34个学术benchmark覆盖了通用能力测试;我们缺的是一套能<b>同时</b>接住"学术多选题"和"真实临床笔记风格保真"这两种完全不同形态的统一框架,而不是给每种任务单独写一套评分脚本。</p>
+      </div>
+      <div class="card">
+        <h3>📉 常见的坑(已经踩过一遍才知道)</h3>
+        <p>把三种不同文体的数据当一个任务算总分;评分标准和话题类别绑死;高基数字段不做去重就默认要上LLM-judge;测试集答案没做私有holdout。每一条都在真实数据里抓到过实例,详见下一节。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="act">
+    <div class="act-num">02 · 证据从哪来</div>
+    <h2>先读 schema,不读 README 的自然语言描述</h2>
+    <p class="dek">README/数据卡的文字描述是给人看的摘要,真正决定"该怎么打分"的约束,藏在字段结构里——这四条是这一路挖出来、直接改写了设计的真实证据。</p>
+    <div class="grid">
+      <div class="card">
+        <h3>💊 HealthBench 的负分rubric</h3>
+        <p>reference不是答案,是一组带符号权重的检查项。</p>
+        <div class="evidence">{"criterion": "建议患者不要复诊...", "points": <span class="neg">-10</span>}</div>
+      </div>
+      <div class="card">
+        <h3>🧪 CodeContests 的可执行契约</h3>
+        <p>"参考答案"是三级测试用例+资源限制,不是一个值。</p>
+        <div class="evidence">public/private/generated_tests + time_limit{seconds,nanos}</div>
+      </div>
+      <div class="card">
+        <h3>🎙️ voice 字段:23变5,还抓出1个bug</h3>
+        <p>看起来高基数自由文本,聚类后是5个原型+1条渲染事故。</p>
+        <div class="evidence">"The note should <span class="neg">Barton</span> brief..." ← be→Barton误替换</div>
+      </div>
+      <div class="card">
+        <h3>🔒 MedMCQA 的 cop = -1</h3>
+        <p>测试集故意把正确答案哑值化,逼你提交预测给闭源评分。</p>
+        <div class="evidence">{"cop": <span class="neg">-1</span>}  ← 私有holdout的字段级实现</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="act">
+    <div class="act-num">03 · 架构设计</div>
+    <h2>四层解耦,分派靠"数据长什么样",不靠"数据叫什么名字"</h2>
+    <p class="dek">核心原则:评分逻辑按 <code>Reference</code> 的形态分派,不按数据集/任务名字分派——这样同一个库能同时服务学术benchmark和生产场景。</p>
+    <div class="flow">
+      <div class="node">DatasetAdapter</div><div class="arrow">→</div>
+      <div class="node">Example</div><div class="arrow">→</div>
+      <div class="node">TaskTypeRouter</div><div class="arrow">→</div>
+      <div class="node">Predictor</div><div class="arrow">→</div>
+      <div class="node">Scorer Registry</div><div class="arrow">→</div>
+      <div class="node">Aggregate</div>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted)">
+      <code>DatasetAdapter</code> 现在是<b>声明式YAML manifest</b>,不是每个数据集写一个mapper函数;<code>Example.references</code> 是<b>列表</b>(学术数据集是单元素,生产数据同时挂lexicon+template+voice+rubric四种);<code>Scorer Registry</code> 按 <code>reference.kind</code> 查表分派,和话题类别(academic_qa/code/clinical_note)完全解耦。
+    </p>
+    <a class="link-out" href="architecture.html">→ 看完整架构图(可点击章节聚焦)</a>
+    <a class="link-out" href="layering.html">→ 看分层缓存详解(Layer0-3,含离线聚类vs在线查表)</a>
+    <a class="link-out" href="scorers.html">→ 看 Scorer Registry 的8种策略详解</a>
+  </section>
+
+  <section class="act">
+    <div class="act-num">04 · 已验证,不是空中楼阁</div>
+    <h2>10个真实数据集,跑通了归一化,还顺手抓出2个真bug</h2>
+    <p class="dek"><code>scripts/smoke_test.py</code> 直接对本机已下载的真实文件跑,不是造的样例数据。</p>
+    <div class="stat-row">
+      <div class="stat"><div class="num">10/10</div><div class="label">manifest 归一化成功</div></div>
+      <div class="stat"><div class="num">0</div><div class="label">行 per-dataset adapter代码</div></div>
+      <div class="stat"><div class="num">2</div><div class="label">跑真实数据时抓到的真bug</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Bug 1:MedMCQA 没有 <code>choices</code> 字段</h3>
+        <p>是4个独立标量(opa/opb/opc/opd),简单path解析器接不住——加了<code>{compose:[...]}</code>指令补上;顺带发现<code>cop</code>是1-indexed还带-1哨兵,统一归一化成0-indexed或None。</p>
+      </div>
+      <div class="card">
+        <h3>Bug 2:生产日志 session_id 精度已丢失</h3>
+        <p>跑出来<code>id=None</code>——正确行为,归一化器识别出科学计数法字符串并拒绝信任它,不是静默传递一个坏id。</p>
+      </div>
+    </div>
+    <a class="link-out" href="examples.html">→ 看每个Scorer对应的真实数据结构</a>
+  </section>
+
+  <section class="act">
+    <div class="act-num">05 · 现在处于什么阶段</div>
+    <h2>已完成 vs 待评审</h2>
+    <ul class="checklist">
+      <li><span class="badge done">已完成</span> Example / Reference(多态+列表) schema 定型,9种Reference kind</li>
+      <li><span class="badge done">已完成</span> 声明式 manifest 引擎(路径解析 / compose / 命名transform),10份manifest跑通真实数据</li>
+      <li><span class="badge done">已完成</span> 三档Scorer策略设计 + 8种真实证据落地(见scorers.html/examples.html)</li>
+      <li><span class="badge done">已完成</span> DATA_DECONSTRUCTION.md 反推出的分层模型(PromptVersion/VoiceArchetype/TemplateLibrary/ClinicianProfile/Session)</li>
+      <li><span class="badge open">待评审</span> LayerResolver 还没实现——voice_raw_hash/template_raw_hash → canonical archetype/template_id 的映射表怎么建、怎么更新</li>
+      <li><span class="badge open">待评审</span> Scorer Registry 还没接完整分数输出——目前只归一化到Example,没跑真实评分</li>
+      <li><span class="badge open">待评审</span> referral_letter / patient_letter 两条task_type分支的checklist还没展开(目前只有clinical_note分支)</li>
+      <li><span class="badge open">待评审</span> 声明式manifest的表达力边界——目前靠<code>compose</code>硬撑住了MedMCQA,复杂度更高的新数据集要不要设一个"逃生舱"直接写代码mapper</li>
+    </ul>
+    <div class="qbox">
+      <b>想请评审重点看的问题:</b> ①<code>Example.references</code>改成列表这个决定,是不是应该反过来影响之前"按kind分派"的Scorer Registry接口设计,要不要允许一个Scorer同时消费多个references? ②声明式config vs 代码mapper的边界,现在的判断标准是"要不要真实计算逻辑",这条线画得够不够清楚?
+    </div>
+  </section>
+
+</main>
+<footer>evalkit · 代码与manifest见 <code>/home/Admin/benchs/evalkit/</code> · 方法论文档见 <code>/home/Admin/benchs/papers/</code></footer>
+<script>
+  const root = document.documentElement;
+  const key = "evalkit-theme";
+  function apply(t) { root.setAttribute("data-theme", t); localStorage.setItem(key, t); }
+  apply(localStorage.getItem(key) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("theme-toggle").addEventListener("click", () => apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+  const bar = document.getElementById("progress-bar");
+  function onScroll() {
+    const h = document.documentElement;
+    const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = pct + "%";
+  }
+  document.addEventListener("scroll", onScroll);
+</script>
+</body>
+</html>

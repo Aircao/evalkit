@@ -1,0 +1,8 @@
+id: encounter_id
+task_type: clinical_note
+input:
+  dialogue: dialogue
+reference:
+  kind: overlap
+  reference_text: note
+  granularity: {value: document}  # whole-note reference — contrast with mts_dialog.yaml's section granularity

@@ -1,0 +1,11 @@
+id: {path: question, transform: sha1}
+task_type: academic_qa
+input:
+  question: question
+  choices: choices
+reference:
+  kind: choice
+  choices: choices
+  gold_index: answer
+meta:
+  subject: subject
