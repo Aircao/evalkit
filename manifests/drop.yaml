@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: query_id
 task_type: academic_qa
 input:
@@ -9,3 +10,6 @@ reference:
   types: answers_spans.types
 meta:
   section_id: section_id
+
+# gold spans must anchor verbatim in the passage (quote-verification)
+constraints: [{check: spans_anchor, anchor: passage}]

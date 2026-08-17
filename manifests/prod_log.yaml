@@ -1,3 +1,5 @@
+schema: evalkit/v1
+
 # Paired with readers.prod_log_reader, which flattens the XML-tag
 # substructure into top-level keys before this manifest ever runs — this
 # file only does declarative field mapping, no parsing.
@@ -34,3 +36,5 @@ meta:
   activity_log: {path: activity_log, transform: json_loads}
   current_context: current_context
   note_edits: note_edits
+
+constraints: [rubric_shape]

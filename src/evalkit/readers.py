@@ -20,13 +20,22 @@ PROD_LOG_TAGS = [
 
 
 def parquet_reader(split_paths: list[tuple[str, str]]):
-    """split_paths: [(split_name, file_path), ...]"""
+    """split_paths: [(split_name, file_path), ...]
+
+    Streams via ``ParquetFile.iter_batches`` rather than ``read_table`` +
+    ``to_pylist``, so a 300 MB shard is materialized one batch at a time and
+    consumed lazily. This is the reusable pattern behind Cordis's revertible
+    effects: the acquire (open the file) is paired with a guaranteed release
+    (close it) so the handle is reclaimed even if iteration is abandoned."""
 
     def _iter():
         for split, path in split_paths:
-            table = pq.read_table(path)
-            for row in table.to_pylist():
-                yield row, {"split": split}
+            parquet_file = pq.ParquetFile(path)
+            try:
+                for batch in parquet_file.iter_batches():
+                    yield from ((row, {"split": split}) for row in batch.to_pylist())
+            finally:
+                parquet_file.close()
 
     return _iter
 

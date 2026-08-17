@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: ind
 task_type: academic_qa
 input:
@@ -10,3 +11,5 @@ reference:
 meta:
   activity_label: activity_label
   split_type: split_type
+
+constraints: [choice_index_in_range]

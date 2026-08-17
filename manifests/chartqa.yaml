@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: imgname
 task_type: chart_qa
 input:
@@ -10,3 +11,5 @@ reference:
   tolerance: {value: 0.05}  # ChartQA's "relaxed accuracy" — see SCORER_EXAMPLES/examples.html
 meta:
   source_type: type  # human vs. template-augmented — see BENCHMARK_DESIGN_PRINCIPLES.md source_trust note
+
+constraints: [overlap_tolerance_range]

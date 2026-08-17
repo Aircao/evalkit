@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: {path: name, transform: sha1}
 task_type: code
 input:
@@ -12,3 +13,6 @@ reference:
 meta:
   difficulty: difficulty
   cf_tags: cf_tags
+
+# every tier's inputs/outputs must pair up (gold self-consistency)
+constraints: [executable_tests_balanced]

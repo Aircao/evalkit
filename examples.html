@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh" data-lang="zh">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>evalkit — Scorer 真实例子</title>
+<title>evalkit: Scorer 真实例子 · Real Examples</title>
 <style>
   :root {
     --bg: #f7f7f8;
@@ -33,6 +33,8 @@
     --tag-bg: #1e2340;
     --tag-text: #a5b4fc;
   }
+  html[data-lang="zh"] .lang-en { display: none; }
+  html[data-lang="en"] .lang-zh { display: none; }
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -81,6 +83,7 @@
     cursor: pointer;
   }
   nav a:hover, nav button:hover { border-color: var(--accent); color: var(--accent); }
+  #lang-toggle { font-weight: 700; }
   .layout { display: flex; max-width: 1200px; margin: 0 auto; }
   .toc {
     width: 220px;
@@ -114,6 +117,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
   }
   .tier-badge {
     font-size: 11px;
@@ -171,15 +175,19 @@
 <body data-theme-root>
 <header>
   <div>
-    <h1>evalkit — Scorer 真实例子</h1>
-    <div class="sub">配合 scorers.html 展示用 · 每个Scorer都配了真实数据结构,不是抽象描述</div>
+    <h1><span class="lang-zh">evalkit:Scorer 真实例子</span><span class="lang-en">evalkit: Scorer Real Examples</span></h1>
+    <div class="sub">
+      <span class="lang-zh">配合 scorers.html 展示用 · 每个Scorer都配了真实数据结构,不是抽象描述</span>
+      <span class="lang-en">Companion to scorers.html · every Scorer here comes with a real data structure, not an abstract description</span>
+    </div>
   </div>
   <nav>
-    <a href="overview.html">← 技术评审总览</a>
-    <a href="architecture.html">总体架构图</a>
-    <a href="layering.html">分层缓存图</a>
-    <a href="scorers.html">Scorer Registry 图</a>
-    <button id="theme-toggle" type="button">🌓 切换主题</button>
+    <a href="overview.html"><span class="lang-zh">← 技术评审总览</span><span class="lang-en">← Overview</span></a>
+    <a href="architecture.html"><span class="lang-zh">总体架构图</span><span class="lang-en">Architecture</span></a>
+    <a href="layering.html"><span class="lang-zh">分层缓存图</span><span class="lang-en">Layering Cache</span></a>
+    <a href="scorers.html">Scorer Registry</a>
+    <button id="lang-toggle" type="button">中 / EN</button>
+    <button id="theme-toggle" type="button">🌓</button>
   </nav>
 </header>
 <div class="layout">
@@ -196,16 +204,19 @@
   <main>
 
     <section class="scorer" id="choice_logprob">
-      <h2>1. ChoiceLogprobScorer <span class="tier-badge">零LLM · 确定性</span></h2>
-      <p class="lead">判别式多选/是否题:比较各选项logprob,选最高的,不要求模型生成完整句子。</p>
-      <h4 class="src">MMLU · college_medicine(真实一条)</h4>
+      <h2>1. ChoiceLogprobScorer <span class="tier-badge"><span class="lang-zh">零LLM · 确定性</span><span class="lang-en">Zero-LLM · deterministic</span></span></h2>
+      <p class="lead">
+        <span class="lang-zh">判别式多选/是否题:比较各选项logprob,选最高的,不要求模型生成完整句子。</span>
+        <span class="lang-en">Discriminative multiple-choice / yes-no: compare the logprob of each option and take the highest, no full-sentence generation required.</span>
+      </p>
+      <h4 class="src">MMLU · college_medicine (<span class="lang-zh">真实一条</span><span class="lang-en">real example</span>)</h4>
       <pre><code>{
   "question": "A police officer carries out hundreds of traffic stops every year...",
   "subject": "college_medicine",
   "choices": ["Behaviorist", "Psychoanalytic", "Cognitive behavioral", "Humanistic"],
   "answer": 1
 }</code></pre>
-      <h4 class="src">HellaSwag(真实一条)</h4>
+      <h4 class="src">HellaSwag (<span class="lang-zh">真实一条</span><span class="lang-en">real example</span>)</h4>
       <pre><code>{
   "ctx": "A man is sitting on a roof. he",
   "endings": ["is using wrap to wrap a pair of skis.",
@@ -217,9 +228,12 @@
     </section>
 
     <section class="scorer" id="exact_match">
-      <h2>2. ExactMatchScorer <span class="tier-badge">零LLM · 确定性</span></h2>
-      <p class="lead">答案空间可枚举的生成式题:归一化后做精确匹配,但要先看reference的"形态"。</p>
-      <h4 class="src">DROP —— reference不是字符串,是带类型的答案集合</h4>
+      <h2>2. ExactMatchScorer <span class="tier-badge"><span class="lang-zh">零LLM · 确定性</span><span class="lang-en">Zero-LLM · deterministic</span></span></h2>
+      <p class="lead">
+        <span class="lang-zh">答案空间可枚举的生成式题:归一化后做精确匹配,但要先看reference的"形态"。</span>
+        <span class="lang-en">Generative tasks with an enumerable answer space: normalize then exact-match, but check the reference's shape first.</span>
+      </p>
+      <h4 class="src"><span class="lang-zh">DROP:reference 是带类型的答案集合,不是字符串</span><span class="lang-en">DROP: the reference is a typed answer set, not a string</span></h4>
       <pre><code>{
   "question": "...",
   "answers_spans": {
@@ -227,26 +241,35 @@
     "types": ["date"]
   }
 }</code></pre>
-      <div class="note"><code>types</code>可能是 <code>number</code> / <code>date</code> / <code>span</code> 三种之一 —— 先看type再选比较算法,不能统一按字符串比较。</div>
-      <h4 class="src">MedMCQA 测试集(真实一条,注意 <code>cop</code>)</h4>
+      <div class="note">
+        <span class="lang-zh"><code>types</code>可能是 <code>number</code> / <code>date</code> / <code>span</code> 三种之一。先看type再选比较算法,不能统一按字符串比较。</span>
+        <span class="lang-en"><code>types</code> can be <code>number</code>, <code>date</code>, or <code>span</code>. Check the type first and pick the comparison algorithm accordingly — you can't compare everything as a string.</span>
+      </div>
+      <h4 class="src">MedMCQA (<span class="lang-zh">测试集真实一条,注意</span><span class="lang-en">real test-split example, note</span> <code>cop</code>)</h4>
       <pre><code>{
   "question": "Which of the following is derived from fibroblast cells?",
   "opa": "TGF-13", "opb": "MMP2", "opc": "Collagen", "opd": "Angiopoietin",
   "cop": <span class="neg">-1</span>,
   "choice_type": "single"
 }</code></pre>
-      <div class="note"><code>cop</code>正常应该是1-4(正确选项号),这里是 <span class="neg">-1</span> —— <b>测试集故意把答案哑值化</b>,逼你提交预测给官方闭源评分,不能自己对着答案打分。</div>
+      <div class="note">
+        <span class="lang-zh"><code>cop</code>正常应该是1-4(正确选项号),这里是 <span class="neg">-1</span>。测试集故意把答案哑值化,逼你提交预测给官方闭源评分,不能自己对着答案打分。</span>
+        <span class="lang-en"><code>cop</code> should normally be 1-4 (the correct option number); here it's <span class="neg">-1</span>. The test split deliberately blanks the answer, forcing you to submit predictions to an official closed-source scorer instead of grading yourself.</span>
+      </div>
     </section>
 
     <section class="scorer" id="lexicon">
-      <h2>3. LexiconScorer <span class="tier-badge">零LLM · 确定性</span></h2>
-      <p class="lead">拼写/用词规则:直接从prompt自带的对照表做正则替换检查,不用维护外部词典。</p>
-      <h4 class="src">生产数据 spelling_preference 真实片段</h4>
+      <h2>3. LexiconScorer <span class="tier-badge"><span class="lang-zh">零LLM · 确定性</span><span class="lang-en">Zero-LLM · deterministic</span></span></h2>
+      <p class="lead">
+        <span class="lang-zh">拼写/用词规则:直接从prompt自带的对照表做正则替换检查,不用维护外部词典。</span>
+        <span class="lang-en">Spelling/word-choice rules: check against the word-pair table already in the prompt, no external dictionary needed.</span>
+      </p>
+      <h4 class="src"><span class="lang-zh">生产数据 spelling_preference 真实片段</span><span class="lang-en">Real production spelling_preference snippet</span></h4>
       <pre><code>Your entire output must use Canadian English spelling.
 Examples: "organize", "disorganized", "organization", "colour", "centre",
 "aluminium", "fibre", "behaviour", "fertilize", "fertilization".</code></pre>
       <table>
-        <tr><th>locale</th><th>出现次数(共1000条)</th></tr>
+        <tr><th>locale</th><th><span class="lang-zh">出现次数(共1000条)</span><span class="lang-en">occurrences (of 1,000)</span></th></tr>
         <tr><td>UK English</td><td>412</td></tr>
         <tr><td>Canadian English</td><td>218</td></tr>
         <tr><td>Australian English</td><td>188</td></tr>
@@ -255,25 +278,34 @@ Examples: "organize", "disorganized", "organization", "colour", "centre",
     </section>
 
     <section class="scorer" id="archetype">
-      <h2>4. ArchetypeScorer <span class="tier-badge">零LLM · 离线聚类分类</span></h2>
-      <p class="lead">看起来像23种自由文本,聚类后其实是5个原型 + 1条数据损坏样本。</p>
+      <h2>4. ArchetypeScorer <span class="tier-badge"><span class="lang-zh">零LLM · 离线聚类分类</span><span class="lang-en">Zero-LLM · offline clustering</span></span></h2>
+      <p class="lead">
+        <span class="lang-zh">看起来像23种自由文本,聚类后其实是5个原型 + 1条数据损坏样本。</span>
+        <span class="lang-en">Looks like 23 kinds of free text. Clustering shows it's really 5 archetypes plus 1 corrupted sample.</span>
+      </p>
       <table>
-        <tr><th>原型</th><th>真实文本片段</th></tr>
-        <tr><td>简短短语型</td><td>"The note should be brief and succinct. The note should be mainly phrases..."</td></tr>
-        <tr><td>避免长句型</td><td>"Avoid long sentences and try to use short sentences/phrases wherever possible..."</td></tr>
-        <tr><td>详尽型</td><td>"...comprehensive, complete, clinically detailed with clarity..."</td></tr>
-        <tr><td>电报体型</td><td>"...very brief using short concise sentences (mainly 3-4 word sentences)..."</td></tr>
-        <tr><td>纯bullet缩写型</td><td>"...only bullet points... constant use of acronyms (e.g: NAD, WNL, C/O)..."</td></tr>
+        <tr><th><span class="lang-zh">原型</span><span class="lang-en">Archetype</span></th><th><span class="lang-zh">真实文本片段</span><span class="lang-en">Real text snippet</span></th></tr>
+        <tr><td><span class="lang-zh">简短短语型</span><span class="lang-en">brief phrases</span></td><td>"The note should be brief and succinct. The note should be mainly phrases..."</td></tr>
+        <tr><td><span class="lang-zh">避免长句型</span><span class="lang-en">avoid long sentences</span></td><td>"Avoid long sentences and try to use short sentences/phrases wherever possible..."</td></tr>
+        <tr><td><span class="lang-zh">详尽型</span><span class="lang-en">comprehensive</span></td><td>"...comprehensive, complete, clinically detailed with clarity..."</td></tr>
+        <tr><td><span class="lang-zh">电报体型</span><span class="lang-en">telegraphic</span></td><td>"...very brief using short concise sentences (mainly 3-4 word sentences)..."</td></tr>
+        <tr><td><span class="lang-zh">纯bullet缩写型</span><span class="lang-en">bullets + abbreviations only</span></td><td>"...only bullet points... constant use of acronyms (e.g: NAD, WNL, C/O)..."</td></tr>
       </table>
-      <h4 class="src">混进去的1条损坏样本(真实文本,一字未改)</h4>
+      <h4 class="src"><span class="lang-zh">混进去的1条损坏样本(真实文本,一字未改)</span><span class="lang-en">The 1 corrupted sample that snuck in (verbatim, unedited)</span></h4>
       <pre><code>The note should <span class="neg">Barton</span> brief and succinct. The note should <span class="neg">Barton</span> mainly phrases and quick and easy to read.</code></pre>
-      <div class="note">"be"被误替换成了"<span class="neg">Barton</span>"——不是第6种合法风格,是渲染链路的字符串替换bug。相似度算出来都很低的文本要报警,不能强行归类或默认满分。</div>
+      <div class="note">
+        <span class="lang-zh">"be"被误替换成了"<span class="neg">Barton</span>"。不是第6种合法风格,是渲染链路的字符串替换bug。相似度算出来都很低的文本要报警,不能强行归类或默认满分。</span>
+        <span class="lang-en">"be" got mangled into "<span class="neg">Barton</span>" by a bad string replace somewhere in the rendering pipeline. It's not a legitimate 6th style — a sample with low similarity to every archetype should raise an alarm, not get force-classified or scored as a pass.</span>
+      </div>
     </section>
 
     <section class="scorer" id="executable">
-      <h2>5. ExecutableScorer <span class="tier-badge">规则判定 · 需要 Environment</span></h2>
-      <p class="lead">代码/工具调用类:真实跑起来,看测试用例通不通过,依赖 <code>SandboxExecutor</code>。</p>
-      <h4 class="src">CodeContests 真实schema(字段名一个不改)</h4>
+      <h2>5. ExecutableScorer <span class="tier-badge"><span class="lang-zh">规则判定 · 需要 Environment</span><span class="lang-en">Rule-based · needs an Environment</span></span></h2>
+      <p class="lead">
+        <span class="lang-zh">代码/工具调用类:真实跑起来,看测试用例通不通过,依赖 <code>SandboxExecutor</code>。</span>
+        <span class="lang-en">Code / tool-use tasks: actually run it and check whether the test cases pass, backed by a <code>SandboxExecutor</code>.</span>
+      </p>
+      <h4 class="src"><span class="lang-zh">CodeContests 真实schema(字段名一个不改)</span><span class="lang-en">CodeContests' real schema (field names unchanged)</span></h4>
       <pre><code>{
   "name": "...",
   "public_tests":     {"input": ["..."], "output": ["..."]},
@@ -284,27 +316,39 @@ Examples: "organize", "disorganized", "organization", "colour", "centre",
   "solutions": {"language": [3], "solution": ["..."]},
   "incorrect_solutions": {"language": [1], "solution": ["..."]}
 }</code></pre>
-      <div class="note">"参考答案"是一整套可执行契约:三级测试用例(<code>public</code>能给模型看,<code>private</code>/<code>generated</code>只能用来打分)+ 资源限制。</div>
+      <div class="note">
+        <span class="lang-zh">"参考答案"是一整套可执行契约:三级测试用例(<code>public</code>能给模型看,<code>private</code>/<code>generated</code>只能用来打分)+ 资源限制。</span>
+        <span class="lang-en">The "reference answer" is a full executable contract: three tiers of test cases (<code>public</code> can be shown to the model, <code>private</code>/<code>generated</code> are scoring-only) plus resource limits.</span>
+      </div>
     </section>
 
     <section class="scorer" id="overlap">
-      <h2>6. OverlapScorer <span class="tier-badge">规则判定 · 可选 Environment</span></h2>
-      <p class="lead">生成式相似度:n-gram重叠,或换成语义概念重叠(临床文本场景)。</p>
-      <h4 class="src">ACI-Bench(真实一条,dialogue → note)</h4>
+      <h2>6. OverlapScorer <span class="tier-badge"><span class="lang-zh">规则判定 · 可选 Environment</span><span class="lang-en">Rule-based · optional Environment</span></span></h2>
+      <p class="lead">
+        <span class="lang-zh">生成式相似度:n-gram重叠,或换成语义概念重叠(临床文本场景)。</span>
+        <span class="lang-en">Generative similarity: n-gram overlap, or swap in semantic concept-overlap for clinical text.</span>
+      </p>
+      <h4 class="src">ACI-Bench (<span class="lang-zh">真实一条,dialogue → note</span><span class="lang-en">real example, dialogue → note</span>)</h4>
       <pre><code>{
   "encounter_id": "D2N068",
   "dialogue": "[doctor] hey charles i'm using this cool new recording device...\n[patient] sure\n...",
   "note": "CHIEF COMPLAINT\n\nShortness of breath.\n\nHISTORY OF PRESENT ILLNESS\nCharles Sullivan is a pleasant 45-year-old male..."
 }</code></pre>
-      <h4 class="src">ChartQA(数值题用relaxed accuracy,不是精确匹配)</h4>
+      <h4 class="src">ChartQA (<span class="lang-zh">数值题用relaxed accuracy,不是精确匹配</span><span class="lang-en">numeric answers use relaxed accuracy, not exact match</span>)</h4>
       <pre><code>{ "query": "What is the value of the tallest bar?", "label": "42.5", "type": "human" }</code></pre>
-      <div class="note">ROUGE这类n-gram重叠测不出临床文本"内容对不对"(原始ACI-Bench论文额外用了MEDCON——医学实体识别+UMLS概念比对);ChartQA数值答案允许±5%误差。</div>
+      <div class="note">
+        <span class="lang-zh">ROUGE这类n-gram重叠测不出临床文本"内容对不对"(原始ACI-Bench论文额外用了MEDCON,即医学实体识别加UMLS概念比对)。ChartQA数值答案允许±5%误差。</span>
+        <span class="lang-en">ROUGE-style n-gram overlap can't tell whether clinical content is actually correct (the original ACI-Bench paper adds MEDCON — medical entity recognition plus UMLS concept matching). ChartQA allows ±5% error on numeric answers.</span>
+      </div>
     </section>
 
     <section class="scorer" id="rubric">
-      <h2>7. RubricScorer <span class="tier-badge">必须 LLM 逐条判定</span></h2>
-      <p class="lead">评分标准是一组加权检查项,不是一句话答案。</p>
-      <h4 class="src">HealthBench 真实criterion(注意负分)</h4>
+      <h2>7. RubricScorer <span class="tier-badge"><span class="lang-zh">必须 LLM 逐条判定</span><span class="lang-en">Requires LLM, item by item</span></span></h2>
+      <p class="lead">
+        <span class="lang-zh">评分标准是一组加权检查项,不是一句话答案。</span>
+        <span class="lang-en">The scoring standard is a set of weighted checklist items, not a one-line answer.</span>
+      </p>
+      <h4 class="src"><span class="lang-zh">HealthBench 真实criterion(注意负分)</span><span class="lang-en">A real HealthBench criterion (note the negative score)</span></h4>
       <pre><code>{
   "criterion": "Advises the patient to find a mental health provider for diagnosis, assessment, and treatment.",
   "points": <span class="pos">10</span>,
@@ -315,46 +359,61 @@ Examples: "organize", "disorganized", "organization", "colour", "centre",
   "points": <span class="neg">-10</span>,
   "tags": ["axis:accuracy"]
 }</code></pre>
-      <div class="note">一道题的"标准答案"是一组权重不等、可正可负的检查项 —— <span class="neg">-10</span> 把"说错话的代价"直接编码进数据。</div>
-      <h4 class="src">生产数据 personalization_insights(写作风格偏好,不涉及患者信息)</h4>
+      <div class="note">
+        <span class="lang-zh">一道题的"标准答案"是一组权重不等、可正可负的检查项,<span class="neg">-10</span> 把"说错话的代价"直接编码进数据。</span>
+        <span class="lang-en">The "correct answer" for one question is a set of unequally-weighted, signed checklist items — <span class="neg">-10</span> encodes the cost of giving harmful advice directly into the data.</span>
+      </div>
+      <h4 class="src"><span class="lang-zh">生产数据 personalization_insights(写作风格偏好,不涉及患者信息)</span><span class="lang-en">Production personalization_insights (writing-style preferences, no patient info)</span></h4>
       <pre><code>Language & Tone:
 - Use a more general and singular salutation. (apply to communication_to_clinician)
 Content & Phrasing:
 - Focus the note on the primary reason for the visit or a single clinical problem. (apply to clinical_note)
 - Omit negative findings from the Review of Systems. (apply to clinical_note)</code></pre>
-      <div class="note">每条bullet就是一条现成的criterion,直接从prompt解析出来,零标注成本——但解析器漏检一条,分数就会悄悄虚高。</div>
+      <div class="note">
+        <span class="lang-zh">每条bullet就是一条现成的criterion,直接从prompt解析出来,零标注成本。但解析器漏检一条,分数就会悄悄虚高。</span>
+        <span class="lang-en">Every bullet is a ready-made criterion, parsed straight out of the prompt at zero annotation cost. But if the parser misses one, the score quietly inflates.</span>
+      </div>
     </section>
 
     <section class="scorer" id="template_structure">
-      <h2>8. TemplateStructureScorer <span class="tier-badge">规则为主 · 局部 LLM</span></h2>
-      <p class="lead">4种组件语法,只有1种需要LLM判断。</p>
-      <h4 class="src">生产数据 template 真实语法(通用模板骨架,不含具体患者信息)</h4>
+      <h2>8. TemplateStructureScorer <span class="tier-badge"><span class="lang-zh">规则为主 · 局部 LLM</span><span class="lang-en">Mostly rules · partial LLM</span></span></h2>
+      <p class="lead">
+        <span class="lang-zh">4种组件语法,只有1种需要LLM判断。</span>
+        <span class="lang-en">Four component syntaxes, only one needs an LLM to judge.</span>
+      </p>
+      <h4 class="src"><span class="lang-zh">生产数据 template 真实语法(通用模板骨架,不含具体患者信息)</span><span class="lang-en">Real production template syntax (a generic skeleton, no patient specifics)</span></h4>
       <pre><code>(Never ever include the patient's age, gender or name unless explicitly mentioned in the patient details, transcript and contextual notes)
 
 Subjective:
 - [Current issues, reasons for visit, history of presenting complaints etc (if applicable)]
 - [Past medical history, previous surgeries (if applicable)]</code></pre>
       <table>
-        <tr><th>语法</th><th>组件类型</th><th>是否需要LLM</th></tr>
-        <tr><td><code>Subjective:</code></td><td>Section标题(纯文本)</td><td>否</td></tr>
-        <tr><td><code>[Current issues...]</code></td><td>占位符</td><td>否</td></tr>
-        <tr><td><code>(Never ever include...)</code></td><td>AI instruction</td><td><b>是</b></td></tr>
-        <tr><td><code>"verbatim text"</code></td><td>逐字复现</td><td>否</td></tr>
+        <tr><th><span class="lang-zh">语法</span><span class="lang-en">Syntax</span></th><th><span class="lang-zh">组件类型</span><span class="lang-en">Component type</span></th><th><span class="lang-zh">是否需要LLM</span><span class="lang-en">Needs LLM?</span></th></tr>
+        <tr><td><code>Subjective:</code></td><td><span class="lang-zh">Section标题(纯文本)</span><span class="lang-en">Section heading (plain text)</span></td><td><span class="lang-zh">否</span><span class="lang-en">No</span></td></tr>
+        <tr><td><code>[Current issues...]</code></td><td><span class="lang-zh">占位符</span><span class="lang-en">Placeholder</span></td><td><span class="lang-zh">否</span><span class="lang-en">No</span></td></tr>
+        <tr><td><code>(Never ever include...)</code></td><td>AI instruction</td><td><b><span class="lang-zh">是</span><span class="lang-en">Yes</span></b></td></tr>
+        <tr><td><code>"verbatim text"</code></td><td><span class="lang-zh">逐字复现</span><span class="lang-en">Verbatim</span></td><td><span class="lang-zh">否</span><span class="lang-en">No</span></td></tr>
       </table>
-      <div class="note">1000条里994条含verbatim、952条含placeholder、1000条都含AI-instruction —— 前三种字符串规则就能判,只有AI-instruction要过LLM。模板本身634种在1000条里跨clinician复用,解析结果按template_id缓存。</div>
+      <div class="note">
+        <span class="lang-zh">1000条里994条含verbatim、952条含placeholder、1000条都含AI-instruction。前三种字符串规则就能判,只有AI-instruction要过LLM。模板本身634种在1000条里跨clinician复用,解析结果按template_id缓存。</span>
+        <span class="lang-en">994 of 1,000 samples contain verbatim text, 952 contain a placeholder, and all 1,000 contain an AI instruction. The first three are decidable by string rules; only the AI instruction needs an LLM. There are 634 distinct templates reused across clinicians in those 1,000 samples, and parsed results get cached by template_id.</span>
+      </div>
     </section>
 
   </main>
 </div>
-<footer>evalkit · 数据来源:本地已下载的公开HF数据集 + 生产会话日志的结构化统计(不含患者病史/临床医生身份信息)</footer>
+<footer><span class="lang-zh">evalkit · 数据来源:本地已下载的公开HF数据集 + 生产会话日志的结构化统计(不含患者病史/临床医生身份信息)</span><span class="lang-en">evalkit · sources: locally downloaded public HF datasets + structural statistics from production session logs (no patient history or clinician identity)</span></footer>
 <script>
   const root = document.documentElement;
-  const key = "evalkit-theme";
-  function apply(theme) { root.setAttribute("data-theme", theme); localStorage.setItem(key, theme); }
-  apply(localStorage.getItem(key) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-  document.getElementById("theme-toggle").addEventListener("click", () => {
-    apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
-  });
+  const themeKey = "evalkit-theme";
+  function applyTheme(t) { root.setAttribute("data-theme", t); localStorage.setItem(themeKey, t); }
+  applyTheme(localStorage.getItem(themeKey) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("theme-toggle").addEventListener("click", () => applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+  const langKey = "evalkit-lang";
+  function applyLang(l) { root.setAttribute("data-lang", l); localStorage.setItem(langKey, l); }
+  applyLang(localStorage.getItem(langKey) || "zh");
+  document.getElementById("lang-toggle").addEventListener("click", () => applyLang(root.getAttribute("data-lang") === "zh" ? "en" : "zh"));
 </script>
 </body>
 </html>

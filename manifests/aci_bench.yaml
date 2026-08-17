@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: encounter_id
 task_type: clinical_note
 input:

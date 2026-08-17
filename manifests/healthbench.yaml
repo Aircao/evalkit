@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: prompt_id
 task_type: health_conversation
 input:
@@ -7,3 +8,6 @@ reference:
   criteria: rubrics  # already [{criterion, points, tags}] — pass through as-is, no transform needed
 meta:
   example_tags: example_tags
+
+# each criterion must be a {criterion, points, tags} triple
+constraints: [rubric_shape]

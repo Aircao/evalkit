@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: ID
 task_type: clinical_note_section
 input:

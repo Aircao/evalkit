@@ -9,6 +9,8 @@ against the same example at once — see DATA_DECONSTRUCTION.md.
 from dataclasses import dataclass, field
 from typing import Any
 
+from .registry import Registry
+
 
 @dataclass
 class Input:
@@ -89,16 +91,26 @@ class VoiceArchetypeRef:
     kind: str = "voice_archetype"
 
 
+# Each reference *kind* is a component: the constructor it provides is looked
+# up by name from a manifest's ``reference.kind``. The ``provides`` tag is the
+# capability a scorer would later declare in its own ``requires``.
+REFERENCE_KINDS = Registry("reference kind")
+for _kind, _ctor, _tag in [
+    ("choice", ChoiceRef, "reference:choice"),
+    ("exact_match", ExactMatchRef, "reference:exact_match"),
+    ("typed_span", TypedSpanRef, "reference:typed_span"),
+    ("executable", ExecutableRef, "reference:executable"),
+    ("overlap", OverlapRef, "reference:overlap"),
+    ("rubric", RubricRef, "reference:rubric"),
+    ("lexicon", LexiconRef, "reference:lexicon"),
+    ("template_structure", TemplateStructureRef, "reference:template_structure"),
+    ("voice_archetype", VoiceArchetypeRef, "reference:voice_archetype"),
+]:
+    REFERENCE_KINDS.register(_kind, _ctor, provides=(_tag,))
+
+# Backward-compatible plain-dict view (kind → constructor).
 REFERENCE_CONSTRUCTORS = {
-    "choice": ChoiceRef,
-    "exact_match": ExactMatchRef,
-    "typed_span": TypedSpanRef,
-    "executable": ExecutableRef,
-    "overlap": OverlapRef,
-    "rubric": RubricRef,
-    "lexicon": LexiconRef,
-    "template_structure": TemplateStructureRef,
-    "voice_archetype": VoiceArchetypeRef,
+    name: REFERENCE_KINDS.resolve(name) for name in REFERENCE_KINDS.names()
 }
 
 
@@ -121,7 +133,15 @@ class Example:
     input: Input
     references: list[Any]
     task_type: str = "unknown"
-    id: str | None = None
+    uid: str | None = None  # canonical identity: always str, engine-assigned, source-id-type-independent
+    id: str | None = None   # deprecated alias of ``uid`` (kept so old consumers keep working)
     layers: LayerRefs = field(default_factory=LayerRefs)
     meta: dict = field(default_factory=dict)
     output: str | None = None  # filled by Predictor; present already for prod-log replay data
+
+    # ``meta`` carries the id *provenance* filled by build_example:
+    #   meta["source_id"]       — the raw source id, type preserved (int/str/None)
+    #   meta["source_id_trust"] — "trusted" | "corrupted" | "missing"
+    # This is the analog of Cordis identifying a binding by provider *uid*
+    # rather than by value: the engine's ``uid`` is uniform, while the source
+    # id is demoted to opaque provenance rather than silently trusted.

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh" data-lang="zh">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>evalkit — 技术评审 / 宣讲总览</title>
+<title>evalkit: 技术评审 / 宣讲总览 · Technical Review Overview</title>
 <style>
   :root {
     --bg: #f7f7f8; --panel: #ffffff; --text: #1c1e21; --muted: #5b6270;
@@ -17,6 +17,8 @@
     --accent: #60a5fa; --neg: #f87171; --pos: #4ade80;
     --tag-bg: #1e2340; --tag-text: #a5b4fc; --hero: #171b2e;
   }
+  html[data-lang="zh"] .lang-en { display: none; }
+  html[data-lang="en"] .lang-zh { display: none; }
   * { box-sizing: border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
   header { position: sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--border); padding:14px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
@@ -25,6 +27,7 @@
   nav { display:flex; gap:8px; flex-wrap:wrap; }
   nav a, nav button { font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--text); text-decoration:none; cursor:pointer; }
   nav a:hover, nav button:hover { border-color:var(--accent); color:var(--accent); }
+  #lang-toggle { font-weight:700; }
   .progress { height:3px; background:var(--border); position:sticky; top:57px; z-index:9; }
   .progress-bar { height:100%; width:0%; background:var(--accent); transition:width .1s linear; }
 
@@ -73,80 +76,116 @@
   html[data-theme="dark"] .badge.open { background:#3f2d0f; color:#fcd34d; }
 
   .qbox { background:var(--hero); border:1px dashed var(--accent); border-radius:14px; padding:18px 22px; font-size:14px; margin-top:12px; }
-  .qbox b { color: var(--accent); }
 
   footer { text-align:center; color:var(--muted); font-size:12.5px; padding:30px; border-top:1px solid var(--border); }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">eval<span>kit</span> · 技术评审总览</div>
+  <div class="brand">eval<span>kit</span> · <span class="lang-zh">技术评审总览</span><span class="lang-en">Technical Review Overview</span></div>
   <nav>
-    <a href="architecture.html">总体架构图</a>
-    <a href="layering.html">分层缓存</a>
+    <a href="architecture.html"><span class="lang-zh">总体架构图</span><span class="lang-en">Architecture</span></a>
+    <a href="layering.html"><span class="lang-zh">分层缓存</span><span class="lang-en">Layering Cache</span></a>
     <a href="scorers.html">Scorer Registry</a>
-    <a href="examples.html">真实例子</a>
+    <a href="examples.html"><span class="lang-zh">真实例子</span><span class="lang-en">Real Examples</span></a>
+    <button id="lang-toggle" type="button">中 / EN</button>
     <button id="theme-toggle" type="button">🌓</button>
   </nav>
 </header>
 <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
 
 <div class="hero">
-  <div class="kicker">通用 LLM 评测库 · 从真实数据反推设计</div>
-  <h1>evalkit:一套能同时跑学术benchmark<br>和生产风格保真评测的库</h1>
-  <p class="lead">不是照搬 MMLU/HELM 那一套抄一遍,而是先把手上34个学术数据集、4个医疗数据集、以及1000条真实生产日志的 schema 挖穿,再反推出的架构。这份页面按"问题→证据→设计→验证→待评审问题"的顺序讲一遍。</p>
+  <div class="kicker">
+    <span class="lang-zh">声明式 benchmark 元框架 · 从真实数据反推设计</span>
+    <span class="lang-en">A declarative benchmark meta-framework · design reverse-engineered from real data</span>
+  </div>
+  <h1>
+    <span class="lang-zh">evalkit:一套能同时跑学术benchmark<br>和生产风格保真评测的库</span>
+    <span class="lang-en">evalkit: one library for both academic<br>benchmarks and production style-fidelity checks</span>
+  </h1>
+  <p class="lead">
+    <span class="lang-zh">不是照搬 MMLU/HELM 那一套抄一遍,而是先把手上34个学术数据集、4个医疗数据集、以及1000条真实生产日志的 schema 挖穿,再反推出的架构。这份页面按"问题→证据→设计→验证→待评审问题"的顺序讲一遍。</span>
+    <span class="lang-en">This isn't a copy of MMLU/HELM. The architecture was reverse-engineered after digging through the schemas of 34 academic datasets, 4 medical datasets, and 1,000 real production log entries. This page walks through it in order: problem, evidence, design, proof, open questions.</span>
+  </p>
 </div>
 
 <main>
 
   <section class="act">
-    <div class="act-num">01 · 为什么做这个</div>
-    <h2>自建 benchmark 最容易死在"想当然"上</h2>
-    <p class="dek">不是没有方法论可参考(HELM、BIG-bench、lm-eval-harness都有),而是这些方法论是从"抽象最佳实践"来的,不是从我们真实要评的东西反推的。</p>
+    <div class="act-num"><span class="lang-zh">01 · 为什么做这个</span><span class="lang-en">01 · Why build this</span></div>
+    <h2><span class="lang-zh">自建 benchmark 最容易死在"想当然"上</span><span class="lang-en">Self-built benchmarks usually die on unchecked assumptions</span></h2>
+    <p class="dek">
+      <span class="lang-zh">不是没有方法论可参考(HELM、BIG-bench、lm-eval-harness都有),而是这些方法论是从"抽象最佳实践"来的,不是从我们真实要评的东西反推的。</span>
+      <span class="lang-en">Plenty of methodology already exists (HELM, BIG-bench, lm-eval-harness). The problem is that methodology comes from abstract best practice, not from what we're actually trying to evaluate.</span>
+    </p>
     <div class="grid">
       <div class="card">
-        <h3>🎯 目标不是重造轮子</h3>
-        <p>已有34个学术benchmark覆盖了通用能力测试;我们缺的是一套能<b>同时</b>接住"学术多选题"和"真实临床笔记风格保真"这两种完全不同形态的统一框架,而不是给每种任务单独写一套评分脚本。</p>
+        <h3><span class="lang-zh">目标不是重造轮子</span><span class="lang-en">The goal isn't reinventing the wheel</span></h3>
+        <p>
+          <span class="lang-zh">已有34个学术benchmark覆盖了通用能力测试。缺的是一套能同时接住"学术多选题"和"真实临床笔记风格保真"这两种完全不同形态的统一框架,不是给每种任务单独写一套评分脚本。</span>
+          <span class="lang-en">34 academic benchmarks already cover general capability testing. What's missing is one framework that handles both academic multiple-choice and real clinical-note style fidelity, instead of a separate scoring script per task.</span>
+        </p>
       </div>
       <div class="card">
-        <h3>📉 常见的坑(已经踩过一遍才知道)</h3>
-        <p>把三种不同文体的数据当一个任务算总分;评分标准和话题类别绑死;高基数字段不做去重就默认要上LLM-judge;测试集答案没做私有holdout。每一条都在真实数据里抓到过实例,详见下一节。</p>
+        <h3><span class="lang-zh">常见的坑,已经踩过一遍才知道</span><span class="lang-en">The usual traps, learned the hard way</span></h3>
+        <p>
+          <span class="lang-zh">把三种不同文体的数据当一个任务算总分;评分标准和话题类别绑死;高基数字段不做去重就默认要上LLM-judge;测试集答案没做私有holdout。每一条都在真实数据里抓到过实例,详见下一节。</span>
+          <span class="lang-en">Scoring three different document types as one task. Tying scoring method to topic category. Assuming a high-cardinality field needs an LLM judge without deduping it first. No private holdout for test answers. Every one of these showed up as a real instance in real data — next section.</span>
+        </p>
       </div>
     </div>
   </section>
 
   <section class="act">
-    <div class="act-num">02 · 证据从哪来</div>
-    <h2>先读 schema,不读 README 的自然语言描述</h2>
-    <p class="dek">README/数据卡的文字描述是给人看的摘要,真正决定"该怎么打分"的约束,藏在字段结构里——这四条是这一路挖出来、直接改写了设计的真实证据。</p>
+    <div class="act-num"><span class="lang-zh">02 · 证据从哪来</span><span class="lang-en">02 · Where the evidence comes from</span></div>
+    <h2><span class="lang-zh">先读 schema,不读 README 的自然语言描述</span><span class="lang-en">Read the schema first, not the README's prose</span></h2>
+    <p class="dek">
+      <span class="lang-zh">README、数据卡的文字描述是给人看的摘要。真正决定"该怎么打分"的约束藏在字段结构里,不在这些摘要文字中。下面四条是挖字段挖出来的真实证据,每一条都改写了设计。</span>
+      <span class="lang-en">READMEs and dataset cards are summaries written for humans. The constraints that actually decide "how to score this" live in the field structure, not in that prose. The four items below are real evidence dug out of the fields — each one changed the design.</span>
+    </p>
     <div class="grid">
       <div class="card">
-        <h3>💊 HealthBench 的负分rubric</h3>
-        <p>reference不是答案,是一组带符号权重的检查项。</p>
-        <div class="evidence">{"criterion": "建议患者不要复诊...", "points": <span class="neg">-10</span>}</div>
+        <h3><span class="lang-zh">HealthBench 的负分rubric</span><span class="lang-en">HealthBench's negative-point rubric</span></h3>
+        <p>
+          <span class="lang-zh">reference不是答案,是一组带符号权重的检查项。</span>
+          <span class="lang-en">The reference isn't an answer. It's a set of signed-weight checklist items.</span>
+        </p>
+        <div class="evidence">{"criterion": "<span class="lang-zh">建议患者不要复诊...</span><span class="lang-en">Advises patient not to follow up...</span>", "points": <span class="neg">-10</span>}</div>
       </div>
       <div class="card">
-        <h3>🧪 CodeContests 的可执行契约</h3>
-        <p>"参考答案"是三级测试用例+资源限制,不是一个值。</p>
+        <h3><span class="lang-zh">CodeContests 的可执行契约</span><span class="lang-en">CodeContests' executable contract</span></h3>
+        <p>
+          <span class="lang-zh">"参考答案"是三级测试用例加资源限制,不是一个值。</span>
+          <span class="lang-en">The "reference answer" is three tiers of test cases plus resource limits, not a single value.</span>
+        </p>
         <div class="evidence">public/private/generated_tests + time_limit{seconds,nanos}</div>
       </div>
       <div class="card">
-        <h3>🎙️ voice 字段:23变5,还抓出1个bug</h3>
-        <p>看起来高基数自由文本,聚类后是5个原型+1条渲染事故。</p>
-        <div class="evidence">"The note should <span class="neg">Barton</span> brief..." ← be→Barton误替换</div>
+        <h3><span class="lang-zh">voice 字段:23变5,还抓出1个bug</span><span class="lang-en">The voice field: 23 collapses to 5, plus 1 caught bug</span></h3>
+        <p>
+          <span class="lang-zh">看起来是高基数自由文本,聚类后是5个原型加1条渲染事故。</span>
+          <span class="lang-en">Looked like high-cardinality free text. Clustering showed it's 5 archetypes plus one rendering accident.</span>
+        </p>
+        <div class="evidence">"The note should <span class="neg">Barton</span> brief..." ← be→Barton</div>
       </div>
       <div class="card">
-        <h3>🔒 MedMCQA 的 cop = -1</h3>
-        <p>测试集故意把正确答案哑值化,逼你提交预测给闭源评分。</p>
-        <div class="evidence">{"cop": <span class="neg">-1</span>}  ← 私有holdout的字段级实现</div>
+        <h3>MedMCQA: cop = -1</h3>
+        <p>
+          <span class="lang-zh">测试集故意把正确答案哑值化,逼你提交预测给闭源评分。</span>
+          <span class="lang-en">The test split deliberately blanks the correct answer, forcing you to submit predictions to a closed-source scorer.</span>
+        </p>
+        <div class="evidence">{"cop": <span class="neg">-1</span>}  ← <span class="lang-zh">私有holdout的字段级实现</span><span class="lang-en">a field-level private holdout</span></div>
       </div>
     </div>
   </section>
 
   <section class="act">
-    <div class="act-num">03 · 架构设计</div>
-    <h2>四层解耦,分派靠"数据长什么样",不靠"数据叫什么名字"</h2>
-    <p class="dek">核心原则:评分逻辑按 <code>Reference</code> 的形态分派,不按数据集/任务名字分派——这样同一个库能同时服务学术benchmark和生产场景。</p>
+    <div class="act-num"><span class="lang-zh">03 · 架构设计</span><span class="lang-en">03 · Architecture</span></div>
+    <h2><span class="lang-zh">四层解耦,分派靠"数据长什么样",不靠"数据叫什么名字"</span><span class="lang-en">Four decoupled layers, dispatched by shape, not by name</span></h2>
+    <p class="dek">
+      <span class="lang-zh">核心原则是评分逻辑按 <code>Reference</code> 的形态分派,不按数据集或任务名字分派。这样同一个库能同时服务学术benchmark和生产场景。</span>
+      <span class="lang-en">The core rule: scoring dispatches on the shape of <code>Reference</code>, not on dataset or task name. That's what lets one library serve both academic benchmarks and production use.</span>
+    </p>
     <div class="flow">
       <div class="node">DatasetAdapter</div><div class="arrow">→</div>
       <div class="node">Example</div><div class="arrow">→</div>
@@ -156,61 +195,101 @@
       <div class="node">Aggregate</div>
     </div>
     <p style="font-size:13.5px;color:var(--muted)">
-      <code>DatasetAdapter</code> 现在是<b>声明式YAML manifest</b>,不是每个数据集写一个mapper函数;<code>Example.references</code> 是<b>列表</b>(学术数据集是单元素,生产数据同时挂lexicon+template+voice+rubric四种);<code>Scorer Registry</code> 按 <code>reference.kind</code> 查表分派,和话题类别(academic_qa/code/clinical_note)完全解耦。
+      <span class="lang-zh"><code>DatasetAdapter</code> 现在是声明式YAML manifest,不是每个数据集写一个mapper函数。<code>Example.references</code> 是列表:学术数据集是单元素,生产数据同时挂lexicon、template、voice、rubric四种。<code>Scorer Registry</code> 按 <code>reference.kind</code> 查表分派,和话题类别(academic_qa/code/clinical_note)完全解耦。</span>
+      <span class="lang-en"><code>DatasetAdapter</code> is now a declarative YAML manifest, not a hand-written mapper per dataset. <code>Example.references</code> is a list: a single item for academic datasets, four at once (lexicon, template, voice, rubric) for production data. <code>Scorer Registry</code> dispatches by <code>reference.kind</code>, fully decoupled from topic category (academic_qa/code/clinical_note).</span>
     </p>
-    <a class="link-out" href="architecture.html">→ 看完整架构图(可点击章节聚焦)</a>
-    <a class="link-out" href="layering.html">→ 看分层缓存详解(Layer0-3,含离线聚类vs在线查表)</a>
-    <a class="link-out" href="scorers.html">→ 看 Scorer Registry 的8种策略详解</a>
+    <div class="grid" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="lang-zh">空间轴 · 可组合</span><span class="lang-en">Spatial · composable</span></h3>
+        <p><span class="lang-zh">唯一机制:<code>Registry</code> + <code>provides/requires</code>。新数据集 = 一份 manifest;新能力 = 注册一个命名原语,绝不写 bespoke 分支。</span><span class="lang-en">One mechanism: <code>Registry</code> + <code>provides/requires</code>. New dataset = a manifest; new capability = one registered primitive, never a bespoke branch.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="lang-zh">时间轴 · 可审计</span><span class="lang-en">Temporal · auditable</span></h3>
+        <p><span class="lang-zh">唯一机制:uid/provenance + 惰性 reader(资源=逆操作)+ 不可变版本。身份与值分离,坏 id 显式标 corrupted 而非静默丢弃。</span><span class="lang-en">One mechanism: uid/provenance + lazy readers (acquire pairs with release) + immutable versions. Identity is separated from value; a bad id is flagged, not silently dropped.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="lang-zh">认知轴 · 可信判分</span><span class="lang-en">Epistemic · trustworthy</span></h3>
+        <p><span class="lang-zh">唯一机制:checks 自洽校验 + 环境态可执行判分 + fail-closed。gold 要么是自洽的真值,要么是对声明环境的可执行重查。</span><span class="lang-en">One mechanism: self-consistency checks + environment-grounded executable grading + fail-closed. Gold is either self-consistent truth or an executable re-check against a declared environment.</span></p>
+      </div>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted)">
+      <span class="lang-zh">产品边界:<strong>元框架,不是平台</strong>——造"声明式定义 benchmark + 可执行判分"的机制,把治理 / 防作弊 / leaderboard 留给运营商。三条轴各一个机制、互不重叠。</span>
+      <span class="lang-en">Product boundary: a <strong>meta-framework, not a platform</strong> — it builds the mechanism (declarative benchmark definition + executable grading) and leaves governance / anti-cheat / leaderboards to operators. Three axes, one mechanism each, non-overlapping.</span>
+    </p>
+    <a class="link-out" href="architecture.html"><span class="lang-zh">→ 看完整架构图(可点击章节聚焦)</span><span class="lang-en">→ Full architecture diagram (clickable chapters)</span></a>
+    <a class="link-out" href="layering.html"><span class="lang-zh">→ 看分层缓存详解(Layer0-3,含离线聚类vs在线查表)</span><span class="lang-en">→ Layering cache in detail (Layer0-3, offline clustering vs. online lookup)</span></a>
+    <a class="link-out" href="scorers.html"><span class="lang-zh">→ 看 Scorer Registry 的8种策略详解</span><span class="lang-en">→ All 8 Scorer Registry strategies</span></a>
   </section>
 
   <section class="act">
-    <div class="act-num">04 · 已验证,不是空中楼阁</div>
-    <h2>10个真实数据集,跑通了归一化,还顺手抓出2个真bug</h2>
-    <p class="dek"><code>scripts/smoke_test.py</code> 直接对本机已下载的真实文件跑,不是造的样例数据。</p>
+    <div class="act-num"><span class="lang-zh">04 · 已验证,不是空中楼阁</span><span class="lang-en">04 · Proven, not just a paper design</span></div>
+    <h2><span class="lang-zh">10个真实数据集,跑通了归一化,还顺手抓出2个真bug</span><span class="lang-en">10 real datasets normalized end to end, 2 real bugs caught along the way</span></h2>
+    <p class="dek"><code>scripts/smoke_test.py</code> <span class="lang-zh">直接对本机已下载的真实文件跑,不是造的样例数据。</span><span class="lang-en">runs directly against real files already downloaded on this machine, not synthetic samples.</span></p>
     <div class="stat-row">
-      <div class="stat"><div class="num">10/10</div><div class="label">manifest 归一化成功</div></div>
-      <div class="stat"><div class="num">0</div><div class="label">行 per-dataset adapter代码</div></div>
-      <div class="stat"><div class="num">2</div><div class="label">跑真实数据时抓到的真bug</div></div>
+      <div class="stat"><div class="num">10/10</div><div class="label"><span class="lang-zh">manifest 归一化成功</span><span class="lang-en">manifests normalized</span></div></div>
+      <div class="stat"><div class="num">0</div><div class="label"><span class="lang-zh">行 per-dataset adapter代码</span><span class="lang-en">lines of per-dataset adapter code</span></div></div>
+      <div class="stat"><div class="num">2</div><div class="label"><span class="lang-zh">跑真实数据时抓到的真bug</span><span class="lang-en">real bugs caught on real data</span></div></div>
     </div>
     <div class="grid">
       <div class="card">
-        <h3>Bug 1:MedMCQA 没有 <code>choices</code> 字段</h3>
-        <p>是4个独立标量(opa/opb/opc/opd),简单path解析器接不住——加了<code>{compose:[...]}</code>指令补上;顺带发现<code>cop</code>是1-indexed还带-1哨兵,统一归一化成0-indexed或None。</p>
+        <h3><span class="lang-zh">Bug 1:MedMCQA 没有</span><span class="lang-en">Bug 1: MedMCQA has no</span> <code>choices</code> <span class="lang-zh">字段</span><span class="lang-en">field</span></h3>
+        <p>
+          <span class="lang-zh">是4个独立标量(opa/opb/opc/opd),简单path解析器接不住,加了<code>{compose:[...]}</code>指令补上。顺带发现<code>cop</code>是1-indexed还带-1哨兵,统一归一化成0-indexed或None。</span>
+          <span class="lang-en">It's four separate scalars (opa/opb/opc/opd). A plain path resolver couldn't express that, so I added a <code>{compose:[...]}</code> directive. Also caught: <code>cop</code> is 1-indexed with a -1 sentinel, now normalized to 0-indexed or None.</span>
+        </p>
       </div>
       <div class="card">
-        <h3>Bug 2:生产日志 session_id 精度已丢失</h3>
-        <p>跑出来<code>id=None</code>——正确行为,归一化器识别出科学计数法字符串并拒绝信任它,不是静默传递一个坏id。</p>
+        <h3><span class="lang-zh">Bug 2:生产日志 session_id 精度已丢失</span><span class="lang-en">Bug 2: production log session_id already lost precision</span></h3>
+        <p>
+          <span class="lang-zh">跑出来<code>id=None</code>,这是正确行为:归一化器识别出科学计数法字符串,拒绝信任它,没有静默传递一个坏id。</span>
+          <span class="lang-en">Comes out as <code>id=None</code>, which is the correct behavior: the normalizer recognizes the scientific-notation string, refuses to trust it, and doesn't silently pass along a corrupted id.</span>
+        </p>
       </div>
     </div>
-    <a class="link-out" href="examples.html">→ 看每个Scorer对应的真实数据结构</a>
+    <p style="font-size:13.5px;color:var(--muted);margin-top:16px">
+      <span class="lang-zh">设计已被固化成可重复跑的优雅性门禁 <code>scripts/design_audit.py</code>(DESIGN.md §6/§9):<strong>6 项 PASS,2 项已知泄漏(WARN,追踪到 M2/M4)</strong>。它首跑就抓出 <code>resolve_identity</code> 一处 <code>elif</code> 线性分支并已收紧。</span>
+      <span class="lang-en">The design is now enforced as a repeatable elegance gate <code>scripts/design_audit.py</code> (DESIGN.md §6/§9): <strong>6 PASS, 2 known leaks (WARN, tracked to M2/M4)</strong>. On first run it caught a linear <code>elif</code> branch in <code>resolve_identity</code>, since tightened.</span>
+    </p>
+    <a class="link-out" href="examples.html"><span class="lang-zh">→ 看每个Scorer对应的真实数据结构</span><span class="lang-en">→ Real data structure behind every Scorer</span></a>
   </section>
 
   <section class="act">
-    <div class="act-num">05 · 现在处于什么阶段</div>
-    <h2>已完成 vs 待评审</h2>
+    <div class="act-num"><span class="lang-zh">05 · 现在处于什么阶段</span><span class="lang-en">05 · Where things stand</span></div>
+    <h2><span class="lang-zh">已完成 vs 待评审</span><span class="lang-en">Done vs. open for review</span></h2>
     <ul class="checklist">
-      <li><span class="badge done">已完成</span> Example / Reference(多态+列表) schema 定型,9种Reference kind</li>
-      <li><span class="badge done">已完成</span> 声明式 manifest 引擎(路径解析 / compose / 命名transform),10份manifest跑通真实数据</li>
-      <li><span class="badge done">已完成</span> 三档Scorer策略设计 + 8种真实证据落地(见scorers.html/examples.html)</li>
-      <li><span class="badge done">已完成</span> DATA_DECONSTRUCTION.md 反推出的分层模型(PromptVersion/VoiceArchetype/TemplateLibrary/ClinicianProfile/Session)</li>
-      <li><span class="badge open">待评审</span> LayerResolver 还没实现——voice_raw_hash/template_raw_hash → canonical archetype/template_id 的映射表怎么建、怎么更新</li>
-      <li><span class="badge open">待评审</span> Scorer Registry 还没接完整分数输出——目前只归一化到Example,没跑真实评分</li>
-      <li><span class="badge open">待评审</span> referral_letter / patient_letter 两条task_type分支的checklist还没展开(目前只有clinical_note分支)</li>
-      <li><span class="badge open">待评审</span> 声明式manifest的表达力边界——目前靠<code>compose</code>硬撑住了MedMCQA,复杂度更高的新数据集要不要设一个"逃生舱"直接写代码mapper</li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">Example / Reference(多态+列表) schema 定型,9种Reference kind</span><span class="lang-en">Example / Reference (polymorphic + list) schema finalized, 9 Reference kinds</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">声明式 manifest 引擎(路径解析 / compose / 命名transform),10份manifest跑通真实数据</span><span class="lang-en">Declarative manifest engine (path resolution / compose / named transforms), 10 manifests running on real data</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">统一组件 Registry + 声明式 ManifestRegistry:transform/reference-kind 按 provides/requires 注册,digest 增量 reconciliation,加载时校验(未知 transform/kind → 类型化错误)</span><span class="lang-en">Unified component Registry + declarative ManifestRegistry: transforms / reference kinds registered by provides/requires, digest-driven incremental reconciliation, load-time validation (unknown transform/kind → typed error)</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">Example 身份 provenance:canonical uid(命名空间唯一)+ meta.source_id / source_id_trust,科学计数法 id 显式标 corrupted,不再静默变 None</span><span class="lang-en">Example identity provenance: a canonical (namespaced) uid + meta.source_id / source_id_trust; scientific-notation ids are flagged corrupted instead of silently turning into None</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">reader 惰性化:parquet 走 ParquetFile.iter_batches 流式迭代,不再整卷 read_table 载入内存</span><span class="lang-en">Lazy readers: parquet streams via ParquetFile.iter_batches instead of loading whole shards with read_table</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">三档Scorer策略设计 + 8种真实证据落地(见scorers.html/examples.html)</span><span class="lang-en">Three-tier Scorer strategy design + 8 real-evidence cases (see scorers.html / examples.html)</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">DATA_DECONSTRUCTION.md 反推出的分层模型(PromptVersion/VoiceArchetype/TemplateLibrary/ClinicianProfile/Session)</span><span class="lang-en">The layered model reverse-engineered in DATA_DECONSTRUCTION.md (PromptVersion/VoiceArchetype/TemplateLibrary/ClinicianProfile/Session)</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">gold 自洽校验层(checks.py):manifest <code>constraints:</code> 声明,span/quote 闭环 / 索引界内 / 测试级平衡等 5 个 check,违反抛 ConstraintViolation — 借自 clinicianbench 的加载期深校验</span><span class="lang-en">Gold self-consistency checks (checks.py): manifest <code>constraints:</code>, 5 checks (span/quote closure, index-in-range, balanced test tiers, ...), violation raises ConstraintViolation — borrowed from clinicianbench's load-time deep validation</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">规划+验证闭环:DESIGN.md(三轴设计 + 元框架边界 + 里程碑)+ scripts/design_audit.py 优雅性门禁(可重复跑、可挂 CI)</span><span class="lang-en">Plan + validation loop: DESIGN.md (three axes + meta-framework boundary + milestones) + scripts/design_audit.py elegance gate (repeatable, CI-ready)</span></li>
+      <li><span class="badge open"><span class="lang-zh">待评审</span><span class="lang-en">Open</span></span> <span class="lang-zh">LayerResolver 还没实现:voice_raw_hash/template_raw_hash 到 canonical archetype/template_id 的映射表怎么建、怎么更新</span><span class="lang-en">LayerResolver isn't built yet: how the voice_raw_hash/template_raw_hash → canonical archetype/template_id tables get built and updated</span></li>
+      <li><span class="badge open"><span class="lang-zh">待评审</span><span class="lang-en">Open</span></span> <span class="lang-zh">Scorer Registry 还没接完整分数输出,目前只归一化到Example,没跑真实评分</span><span class="lang-en">Scorer Registry doesn't produce real scores yet, only normalizes to Example</span></li>
+      <li><span class="badge open"><span class="lang-zh">待评审</span><span class="lang-en">Open</span></span> <span class="lang-zh">referral_letter / patient_letter 两条task_type分支的checklist还没展开(目前只有clinical_note分支)</span><span class="lang-en">referral_letter / patient_letter checklists aren't written yet (only clinical_note is)</span></li>
+      <li><span class="badge done"><span class="lang-zh">已完成</span><span class="lang-en">Done</span></span> <span class="lang-zh">声明式边界已定:<strong>不设代码mapper逃生舱</strong> — 新能力 = 注册命名原语,分派只认 capability 名,由 design_audit 门禁强制</span><span class="lang-en">Declarative boundary settled: <strong>no code-mapper escape hatch</strong> — a new capability is a registered primitive, dispatch goes by capability name only, enforced by the design_audit gate</span></li>
     </ul>
     <div class="qbox">
-      <b>想请评审重点看的问题:</b> ①<code>Example.references</code>改成列表这个决定,是不是应该反过来影响之前"按kind分派"的Scorer Registry接口设计,要不要允许一个Scorer同时消费多个references? ②声明式config vs 代码mapper的边界,现在的判断标准是"要不要真实计算逻辑",这条线画得够不够清楚?
+      <span class="lang-zh"><strong>已决定:</strong>(1) 产品边界 = <strong>元框架</strong>(造基准机制,不碰治理/防作弊/leaderboard);(2) 分派无逃生舱:新能力 = 注册命名原语,绝不写 isinstance/elif 分派;(3) 失败政策二分:id 类 flag、真值类 fail(clinicianbench 的 degraded-never-generous)。<br><strong>仍开放:</strong><code>Example.references</code> 是列表,Scorer Registry 要不要允许一个 Scorer 同时消费多个 reference(M4 判分时定);以及两个已登记的已知泄漏何时还清(checks 的 isinstance、REFERENCE_CONSTRUCTORS 别名)。</span>
+      <span class="lang-en"><strong>Decided:</strong> (1) boundary = <strong>meta-framework</strong> (build benchmark mechanisms, not governance/anti-cheat/leaderboards); (2) no dispatch escape hatch: a new capability is a registered primitive, never isinstance/elif chains; (3) failure policy splits: flag identity info, fail on wrong truth (clinicianbench's degraded-never-generous).<br><strong>Still open:</strong> since <code>Example.references</code> is a list, should the Scorer Registry let one scorer consume multiple references (decided at M4); plus when to clear the two registered known leaks (checks isinstance, REFERENCE_CONSTRUCTORS alias).</span>
     </div>
   </section>
 
 </main>
-<footer>evalkit · 代码与manifest见 <code>/home/Admin/benchs/evalkit/</code> · 方法论文档见 <code>/home/Admin/benchs/papers/</code></footer>
+<footer><span class="lang-zh">evalkit · 代码与manifest见</span><span class="lang-en">evalkit · code and manifests at</span> <code>/home/Admin/benchs/evalkit/</code> · <span class="lang-zh">方法论文档见</span><span class="lang-en">methodology docs at</span> <code>/home/Admin/benchs/papers/</code></footer>
 <script>
   const root = document.documentElement;
-  const key = "evalkit-theme";
-  function apply(t) { root.setAttribute("data-theme", t); localStorage.setItem(key, t); }
-  apply(localStorage.getItem(key) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-  document.getElementById("theme-toggle").addEventListener("click", () => apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+  const themeKey = "evalkit-theme";
+  function applyTheme(t) { root.setAttribute("data-theme", t); localStorage.setItem(themeKey, t); }
+  applyTheme(localStorage.getItem(themeKey) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("theme-toggle").addEventListener("click", () => applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+  const langKey = "evalkit-lang";
+  function applyLang(l) { root.setAttribute("data-lang", l); localStorage.setItem(langKey, l); }
+  applyLang(localStorage.getItem(langKey) || "zh");
+  document.getElementById("lang-toggle").addEventListener("click", () => applyLang(root.getAttribute("data-lang") === "zh" ? "en" : "zh"));
 
   const bar = document.getElementById("progress-bar");
   function onScroll() {

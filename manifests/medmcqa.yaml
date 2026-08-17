@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: id
 task_type: academic_qa
 input:
@@ -10,3 +11,5 @@ reference:
 meta:
   subject_name: subject_name
   choice_type: choice_type
+
+constraints: [choice_index_in_range]

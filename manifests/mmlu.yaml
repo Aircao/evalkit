@@ -1,3 +1,4 @@
+schema: evalkit/v1
 id: {path: question, transform: sha1}
 task_type: academic_qa
 input:
@@ -9,3 +10,5 @@ reference:
   gold_index: answer
 meta:
   subject: subject
+
+constraints: [choice_index_in_range]
